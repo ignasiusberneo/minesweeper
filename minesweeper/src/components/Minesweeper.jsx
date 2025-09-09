@@ -1,18 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 
-/**
- * Minesweeper - Single-file React component
- * - Default export: <Minesweeper />
- * - Tailwind CSS for styling
- * - Controls: left-click reveal, right-click toggle flag
- * - Difficulty: Easy / Medium / Hard
- *
- * Usage:
- * 1. Ensure Tailwind CSS is configured in your React project.
- * 2. Copy this file to e.g. src/components/Minesweeper.jsx
- * 3. Import and use: import Minesweeper from './components/Minesweeper';
- */
-
 // Cell shape
 function createCell(x, y) {
   return {
@@ -140,7 +127,11 @@ export default function Minesweeper() {
         for (let yy = cy - 1; yy <= cy + 1; yy++) {
           for (let xx = cx - 1; xx <= cx + 1; xx++) {
             if (
-              xx >= 0 && xx < cols && yy >= 0 && yy < rows && !(xx === cx && yy === cy)
+              xx >= 0 &&
+              xx < cols &&
+              yy >= 0 &&
+              yy < rows &&
+              !(xx === cx && yy === cy)
             ) {
               stack.push([xx, yy]);
             }
@@ -156,11 +147,9 @@ export default function Minesweeper() {
     const cell = boardCopy[y][x];
     if (cell.revealed || cell.flagged) return;
 
-    // start timer on first reveal
     if (!started) setStarted(true);
 
     if (cell.isMine) {
-      // hit mine -> game over
       cell.revealed = true;
       revealAllMines(boardCopy);
       setBoard(boardCopy);
@@ -205,16 +194,17 @@ export default function Minesweeper() {
     setSeconds(0);
   }
 
-  // quick style helpers
+  // Fixed: grid uses same size as cell
+  const cellSize = 28; // px
   const gridStyle = {
-    gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+    gridTemplateColumns: `repeat(${cols}, ${cellSize}px)`,
   };
 
   return (
     <div className="p-4 flex flex-col items-center gap-4">
       <h2 className="text-2xl font-semibold">Minesweeper</h2>
 
-      <div className="w-full max-w-3xl bg-white/80 dark:bg-slate-800/80 rounded-2xl p-4 shadow-md">
+      <div className="w-full max-w-full bg-white/80 dark:bg-slate-800/80 rounded-2xl p-4 shadow-md">
         <div className="flex items-center justify-between mb-3">
           <div className="flex gap-2 items-center">
             <div className="px-3 py-1 rounded-md bg-gray-100 dark:bg-slate-700 text-sm font-medium">
@@ -258,19 +248,22 @@ export default function Minesweeper() {
             {board.map((row, y) =>
               row.map((cell, x) => {
                 const cls = [
-                  "min-w-[28px] min-h-[28px] flex items-center justify-center select-none text-sm font-semibold",
-                ];
+  "flex items-center justify-center select-none text-sm font-semibold",
+];
                 let content = null;
                 if (cell.revealed) {
-                  cls.push("bg-white dark:bg-slate-600 border border-slate-200 dark:border-slate-700");
+                  cls.push(
+                    "bg-white dark:bg-slate-600 border border-slate-200 dark:border-slate-700"
+                  );
                   if (cell.isMine) content = "💣";
                   else if (cell.adjacent > 0) content = cell.adjacent;
                 } else {
-                  cls.push("bg-slate-200 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer");
+                  cls.push(
+                    "bg-slate-200 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+                  );
                   if (cell.flagged) content = "🚩";
                 }
 
-                // colors for numbers
                 const numColor = {
                   1: "text-blue-600",
                   2: "text-green-600",
@@ -282,20 +275,33 @@ export default function Minesweeper() {
                   8: "text-gray-700",
                 }[cell.adjacent];
 
-                if (cell.revealed && cell.adjacent > 0) cls.push(numColor || "text-black");
+                if (cell.revealed && cell.adjacent > 0)
+                  cls.push(numColor || "text-black");
 
                 return (
-                  <div
-                    key={`${x}-${y}`}
-                    onClick={() => handleReveal(x, y)}
-                    onContextMenu={(e) => handleRightClick(e, x, y)}
-                    className={cls.join(" ")}
-                    title={cell.revealed ? (cell.isMine ? "Mine" : `${cell.adjacent} adjacent`) : cell.flagged ? "Flagged" : ""}
-                    aria-label={`cell-${x}-${y}`}
-                  >
-                    {content}
-                  </div>
-                );
+  <div
+    key={`${x}-${y}`}
+    onClick={() => handleReveal(x, y)}
+    onContextMenu={(e) => handleRightClick(e, x, y)}
+    className={cls.join(" ")}
+    style={{
+      width: `${cellSize}px`,
+      height: `${cellSize}px`,
+    }}
+    title={
+      cell.revealed
+        ? cell.isMine
+          ? "Mine"
+          : `${cell.adjacent} adjacent`
+        : cell.flagged
+        ? "Flagged"
+        : ""
+    }
+    aria-label={`cell-${x}-${y}`}
+  >
+    {content}
+  </div>
+);
               })
             )}
           </div>
@@ -304,19 +310,29 @@ export default function Minesweeper() {
         <div className="mt-3 flex items-center justify-between">
           <div>
             {gameOver && !won ? (
-              <div className="text-red-600 font-bold">Game Over — you hit a mine 💥</div>
+              <div className="text-red-600 font-bold">
+                Game Over — you hit a mine 💥
+              </div>
             ) : won ? (
-              <div className="text-green-600 font-bold">You Win — congrats! 🏆</div>
+              <div className="text-green-600 font-bold">
+                You Win — congrats! 🏆
+              </div>
             ) : (
-              <div className="text-sm text-slate-600">Left-click to reveal, right-click to flag.</div>
+              <div className="text-sm text-slate-600">
+                Left-click to reveal, right-click to flag.
+              </div>
             )}
           </div>
 
-          <div className="text-sm text-slate-500">Grid: {cols} × {rows}</div>
+          <div className="text-sm text-slate-500">
+            Grid: {cols} × {rows}
+          </div>
         </div>
       </div>
 
-      <div className="text-xs text-slate-400">Tip: use right-click to place flags (or long press on mobile).</div>
+      <div className="text-xs text-slate-400">
+        Tip: use right-click to place flags (or long press on mobile).
+      </div>
     </div>
   );
 }
