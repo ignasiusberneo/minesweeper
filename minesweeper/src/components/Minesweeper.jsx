@@ -248,8 +248,8 @@ export default function Minesweeper() {
             {board.map((row, y) =>
               row.map((cell, x) => {
                 const cls = [
-  "flex items-center justify-center select-none text-sm font-semibold",
-];
+                  "flex items-center justify-center select-none text-sm font-semibold",
+                ];
                 let content = null;
                 if (cell.revealed) {
                   cls.push(
@@ -279,29 +279,29 @@ export default function Minesweeper() {
                   cls.push(numColor || "text-black");
 
                 return (
-  <div
-    key={`${x}-${y}`}
-    onClick={() => handleReveal(x, y)}
-    onContextMenu={(e) => handleRightClick(e, x, y)}
-    className={cls.join(" ")}
-    style={{
-      width: `${cellSize}px`,
-      height: `${cellSize}px`,
-    }}
-    title={
-      cell.revealed
-        ? cell.isMine
-          ? "Mine"
-          : `${cell.adjacent} adjacent`
-        : cell.flagged
-        ? "Flagged"
-        : ""
-    }
-    aria-label={`cell-${x}-${y}`}
-  >
-    {content}
-  </div>
-);
+                  <div
+                    key={`${x}-${y}`}
+                    onClick={() => handleReveal(x, y)}
+                    onContextMenu={(e) => handleRightClick(e, x, y)}
+                    className={cls.join(" ")}
+                    style={{
+                      width: `${cellSize}px`,
+                      height: `${cellSize}px`,
+                    }}
+                    title={
+                      cell.revealed
+                        ? cell.isMine
+                          ? "Mine"
+                          : `${cell.adjacent} adjacent`
+                        : cell.flagged
+                        ? "Flagged"
+                        : ""
+                    }
+                    aria-label={`cell-${x}-${y}`}
+                  >
+                    {content}
+                  </div>
+                );
               })
             )}
           </div>
